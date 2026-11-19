@@ -1,0 +1,70 @@
+{
+  "kind": "collectionType",
+  "collectionName": "articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "Maqolalar",
+    "description": "Saytga chiqadigan maqolalar. Matnni kiriting, muqova rasmini qo‘shing va tayyor bo‘lganda nashr qiling."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "excerpt": {
+      "type": "text"
+    },
+    "body": {
+      "type": "text",
+      "required": true
+    },
+    "cover": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "hashtags": {
+      "type": "json"
+    },
+    "publishToTelegram": {
+      "type": "boolean",
+      "default": false
+    },
+    "telegramPublishStatus": {
+      "type": "enumeration",
+      "enum": ["not-requested", "pending", "published", "failed"],
+      "default": "not-requested"
+    },
+    "telegramPublishAttempts": {
+      "type": "integer",
+      "default": 0
+    },
+    "telegramLastError": {
+      "type": "text"
+    },
+    "telegramMessageId": {
+      "type": "string"
+    },
+    "telegramPermalink": {
+      "type": "string"
+    },
+    "socialPublishedAt": {
+      "type": "datetime"
+    },
+    "comments": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::article-comment.article-comment",
+      "mappedBy": "article"
+    }
+  }
+}

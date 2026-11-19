@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "orders",
+  "info": {
+    "singularName": "order",
+    "pluralName": "orders",
+    "displayName": "Sayt buyurtmalari",
+    "description": "Saytdagi savatdan mijozlar yuborgan buyurtmalar. Yangi buyurtmalar avtomatik yoziladi; mijoz va narx ma’lumotlarini o‘zgartirmang."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "customerName": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 24,
+      "required": true
+    },
+    "note": {
+      "type": "text",
+      "maxLength": 1000
+    },
+    "items": {
+      "type": "json",
+      "required": true
+    },
+    "totalAmount": {
+      "type": "biginteger",
+      "min": 0,
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["new", "contacted", "completed", "cancelled"],
+      "default": "new",
+      "required": true
+    },
+    "telegramStatus": {
+      "type": "enumeration",
+      "enum": ["pending", "sent", "failed"],
+      "default": "pending",
+      "required": true
+    },
+    "telegramError": {
+      "type": "text"
+    }
+  }
+}

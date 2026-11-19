@@ -1,0 +1,80 @@
+{
+  "kind": "collectionType",
+  "collectionName": "projects",
+  "info": {
+    "singularName": "project",
+    "pluralName": "projects",
+    "displayName": "Bajarilgan ishlar",
+    "description": "Ustaxonada bajarilgan ishni avtomobil va xizmat bilan bog‘lang. Natija rasmi majburiy; oldin rasmi va galereya ixtiyoriy."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "projects"
+    },
+    "services": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::service.service",
+      "mappedBy": "projects"
+    },
+    "beforeImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "afterImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "required": true
+    },
+    "gallery": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images", "videos"]
+    },
+    "publishToInstagram": {
+      "type": "boolean",
+      "default": false
+    },
+    "instagramPublishStatus": {
+      "type": "enumeration",
+      "enum": ["not-requested", "pending", "published", "failed"],
+      "default": "not-requested"
+    },
+    "instagramPublishAttempts": {
+      "type": "integer",
+      "default": 0
+    },
+    "instagramLastError": {
+      "type": "text"
+    },
+    "hashtags": {
+      "type": "json"
+    },
+    "instagramPermalink": {
+      "type": "string"
+    },
+    "socialPublishedAt": {
+      "type": "datetime"
+    }
+  }
+}

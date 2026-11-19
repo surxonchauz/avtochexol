@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "social_posts",
+  "info": {
+    "singularName": "social-post",
+    "pluralName": "social-posts",
+    "displayName": "Ijtimoiy tarmoq yozuvlari (avtomatik)",
+    "description": "Instagram va Telegram integratsiyalari avtomatik olib kiradigan yozuvlar. Bu bo‘limga qo‘lda yozuv qo‘shmang."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "platform": {
+      "type": "enumeration",
+      "enum": ["instagram", "telegram"],
+      "required": true
+    },
+    "externalId": {
+      "type": "string",
+      "required": true
+    },
+    "externalUrl": {
+      "type": "string"
+    },
+    "caption": {
+      "type": "text"
+    },
+    "mediaType": {
+      "type": "enumeration",
+      "enum": ["IMAGE", "VIDEO", "CAROUSEL_ALBUM", "TEXT", "OTHER"],
+      "default": "OTHER"
+    },
+    "mediaUrl": {
+      "type": "string"
+    },
+    "mediaUrls": {
+      "type": "json"
+    },
+    "thumbnailUrl": {
+      "type": "string"
+    },
+    "hashtags": {
+      "type": "json"
+    },
+    "contentKind": {
+      "type": "enumeration",
+      "enum": ["project", "article", "video"],
+      "required": true
+    },
+    "externalPublishedAt": {
+      "type": "datetime"
+    },
+    "lastSyncedAt": {
+      "type": "datetime"
+    }
+  }
+}

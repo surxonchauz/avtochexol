@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+**/node_modules/
+next/.next/
+strapi/.cache/
+strapi/.strapi/
+strapi/.tmp/
+strapi/build/
+strapi/dist/

@@ -1,0 +1,62 @@
+{
+  "kind": "collectionType",
+  "collectionName": "videos",
+  "info": {
+    "singularName": "video",
+    "pluralName": "videos",
+    "displayName": "Videolar",
+    "description": "Saytda ko‘rsatiladigan video. Video faylni yuklang yoki video havolasini kiriting; ikkalasini birga kiritmang."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "video": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["videos"]
+    },
+    "videoUrl": {
+      "type": "string"
+    },
+    "thumbnail": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "publishToInstagram": {
+      "type": "boolean",
+      "default": false
+    },
+    "instagramPublishStatus": {
+      "type": "enumeration",
+      "enum": ["not-requested", "pending", "published", "failed"],
+      "default": "not-requested"
+    },
+    "instagramPublishAttempts": {
+      "type": "integer",
+      "default": 0
+    },
+    "instagramLastError": {
+      "type": "text"
+    },
+    "instagramPermalink": {
+      "type": "string"
+    },
+    "socialPublishedAt": {
+      "type": "datetime"
+    }
+  }
+}

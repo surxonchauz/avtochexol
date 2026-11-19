@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "vehicle_prices",
+  "info": {
+    "singularName": "vehicle-price",
+    "pluralName": "vehicle-prices",
+    "displayName": "Avtomobil va xizmat narxlari",
+    "description": "Har bir yozuvda bitta avtomobil, bitta xizmat va shu xizmatning narxini bog‘lang."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "prices",
+      "required": true
+    },
+    "service": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service",
+      "inversedBy": "prices",
+      "required": true
+    },
+    "amount": {
+      "type": "biginteger",
+      "min": 0
+    },
+    "priceType": {
+      "type": "enumeration",
+      "enum": ["fixed", "from", "quote", "not-set"],
+      "default": "fixed",
+      "required": true
+    },
+    "note": {
+      "type": "string"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

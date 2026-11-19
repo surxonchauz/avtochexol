@@ -1,0 +1,12 @@
+node_modules
+.cache
+.strapi
+.tmp
+.strapi-updater.json
+build
+dist
+.git
+.env*
+npm-debug.log*
+public/uploads/*
+!public/uploads/.gitkeep

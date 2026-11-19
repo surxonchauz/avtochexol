@@ -1,0 +1,52 @@
+{
+  "kind": "collectionType",
+  "collectionName": "vehicles",
+  "info": {
+    "singularName": "vehicle",
+    "pluralName": "vehicles",
+    "displayName": "Avtomobillar",
+    "description": "Sayt narxnomasida ko‘rsatiladigan avtomobillar. Rasm ixtiyoriy; bo‘sh qoldirilsa standart rasm chiqadi."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "vehicleType": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle-type.vehicle-type",
+      "inversedBy": "vehicles"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    },
+    "prices": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::vehicle-price.vehicle-price",
+      "mappedBy": "vehicle"
+    },
+    "projects": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::project.project",
+      "mappedBy": "vehicle"
+    }
+  }
+}

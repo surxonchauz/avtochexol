@@ -1,0 +1,40 @@
+{
+  "kind": "collectionType",
+  "collectionName": "article_comments",
+  "info": {
+    "singularName": "article-comment",
+    "pluralName": "article-comments",
+    "displayName": "Maqola izohlari",
+    "description": "Saytga kelgan izohlarni ko‘rib chiqing. Tasdiqlangan izohgina ommaga ko‘rinadi."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "article": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::article.article",
+      "inversedBy": "comments",
+      "required": true
+    },
+    "authorName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "required": true
+    },
+    "body": {
+      "type": "text",
+      "minLength": 2,
+      "maxLength": 2000,
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending", "approved", "rejected"],
+      "default": "pending",
+      "required": true
+    }
+  }
+}

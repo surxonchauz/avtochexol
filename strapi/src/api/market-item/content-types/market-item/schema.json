@@ -1,0 +1,60 @@
+{
+  "kind": "collectionType",
+  "collectionName": "market_items",
+  "info": {
+    "singularName": "market-item",
+    "pluralName": "market-items",
+    "displayName": "Do‘kon takliflari",
+    "description": "Saytdagi do‘konda sotiladigan mahsulot, xizmat yoki paket. Xaridor savatga qo‘shishi uchun e’lonni nashr qiling."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["product", "service", "package"],
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "price": {
+      "type": "biginteger",
+      "min": 0,
+      "required": true
+    },
+    "currency": {
+      "type": "enumeration",
+      "enum": ["UZS"],
+      "default": "UZS"
+    },
+    "cover": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "service": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service"
+    },
+    "isAvailable": {
+      "type": "boolean",
+      "default": true
+    },
+    "sortOrder": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}
