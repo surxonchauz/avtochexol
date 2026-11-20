@@ -17,6 +17,62 @@ type OrderNotice = {
 const telegramApi = (token: string, method: string) =>
   `https://api.telegram.org/bot${token}/${method}`;
 
+export async function configureTelegramWebhook(strapi: Core.Strapi) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const publicUrl = process.env.STRAPI_PUBLIC_URL?.replace(/\/+$/, '');
+  const missing = [
+    !token && 'TELEGRAM_BOT_TOKEN',
+    !secret && 'TELEGRAM_WEBHOOK_SECRET',
+    !publicUrl && 'STRAPI_PUBLIC_URL',
+  ].filter((key): key is string => Boolean(key));
+  if (missing.length > 0) {
+    strapi.log.info(`Telegram webhook setup skipped; missing ${missing.join(', ')}.`);
+    return;
+  }
+  if (!token || !secret || !publicUrl) {
+    return;
+  }
+  if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) {
+    throw new Error('TELEGRAM_WEBHOOK_SECRET Telegram talab qiladigan formatda emas.');
+  }
+
+  const webhookUrl = new URL(`${publicUrl}/api/integrations/telegram/webhook`);
+  if (webhookUrl.protocol !== 'https:') {
+    throw new Error('Telegram webhook uchun STRAPI_PUBLIC_URL HTTPS bo‘lishi kerak.');
+  }
+
+  const response = await fetch(telegramApi(token, 'setWebhook'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      url: webhookUrl.toString(),
+      secret_token: secret,
+      allowed_updates: ['channel_post'],
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const result: unknown = await response.json();
+  if (
+    !response.ok ||
+    typeof result !== 'object' ||
+    result === null ||
+    !('ok' in result) ||
+    result.ok !== true
+  ) {
+    const description =
+      typeof result === 'object' &&
+      result !== null &&
+      'description' in result &&
+      typeof result.description === 'string'
+        ? result.description
+        : `HTTP ${response.status}`;
+    throw new Error(`Telegram webhook тохируулж чадсангүй: ${description}`);
+  }
+
+  strapi.log.info('Telegram channel-post webhook configured.');
+}
+
 export async function sendTelegramMessage(
   token: string,
   chatId: string,

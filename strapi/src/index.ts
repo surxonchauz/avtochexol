@@ -6,6 +6,7 @@ import {
 import { seedInitialPricing } from './api/integrations/services/initial-pricing';
 import { seedDemoContent } from './api/integrations/services/demo-content';
 import { seedBusinessInventoryDemo } from './api/integrations/services/business-inventory-demo';
+import { configureTelegramWebhook } from './api/integrations/services/telegram';
 
 export default {
   /**
@@ -36,6 +37,12 @@ export default {
     if (shouldSeedDemoContent) {
       await seedDemoContent(strapi);
       await seedBusinessInventoryDemo(strapi);
+    }
+    try {
+      await configureTelegramWebhook(strapi);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Noma’lum xato.';
+      strapi.log.error(`Telegram webhook configuration failed: ${message}`);
     }
   },
 };
