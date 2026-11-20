@@ -728,7 +728,7 @@ export default function HomeClient({
               <h2>Maqolalar</h2>
               <p>Avtomobil saloni, parvarish va xizmatlar haqida.</p>
             </div>
-            <a className="text-link" href="https://t.me/avtochexol_uz" target="_blank" rel="noreferrer">Telegram kanal <span>↗</span></a>
+            <a className="text-link" href="https://t.me/avtochexoluz2" target="_blank" rel="noreferrer">Telegram kanal <span>↗</span></a>
           </div>
           <div className="article-grid">
             {displayArticles.map((article) => (
@@ -814,7 +814,7 @@ export default function HomeClient({
             <p>Kelishdan oldin qo‘ng‘iroq qiling — xizmat va narx bo‘yicha maslahat beramiz.</p>
             <div className="contact-actions">
               <a className="button" href="tel:+998958049669">+998 95 804-96-69</a>
-              <a className="button button-light-outline" href="https://t.me/avtochexol_uz" target="_blank" rel="noreferrer">Telegram</a>
+              <a className="button button-light-outline" href="https://t.me/avtochexoluz2" target="_blank" rel="noreferrer">Telegram</a>
             </div>
           </div>
           <div className="contact-card">
@@ -825,7 +825,7 @@ export default function HomeClient({
             <div className="contact-socials">
               <a href="https://instagram.com/avtochexol.uz" target="_blank" rel="noreferrer">Instagram ↗</a>
               <a href="https://youtube.com/@avtochexoluz" target="_blank" rel="noreferrer">YouTube ↗</a>
-              <a href="https://t.me/avtochexol_uz" target="_blank" rel="noreferrer">Telegram ↗</a>
+              <a href="https://t.me/avtochexoluz2" target="_blank" rel="noreferrer">Telegram ↗</a>
             </div>
           </div>
         </section>
@@ -941,7 +941,7 @@ export default function HomeClient({
               <SocialIcon platform="instagram" />
               <span>Instagram</span>
             </a>
-            <a href="https://t.me/avtochexol_uz" target="_blank" rel="noreferrer" aria-label="Telegram">
+            <a href="https://t.me/avtochexoluz2" target="_blank" rel="noreferrer" aria-label="Telegram">
               <SocialIcon platform="telegram" />
               <span>Telegram</span>
             </a>
