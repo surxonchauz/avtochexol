@@ -101,6 +101,7 @@ export type MarketItem = {
   description?: string;
   price: number | string;
   cover?: Media;
+  images?: Media[];
   isAvailable?: boolean;
 };
 

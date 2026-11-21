@@ -43,6 +43,11 @@
       "multiple": false,
       "allowedTypes": ["images"]
     },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images"]
+    },
     "service": {
       "type": "relation",
       "relation": "manyToOne",

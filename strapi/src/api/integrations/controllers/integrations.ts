@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { factories } from '@strapi/strapi';
 import { telegramContentKind, telegramHashtags } from '../services/telegram-import';
+import { answerTelegramCallback, editTelegramMessage } from '../services/telegram';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -25,6 +26,63 @@ export default factories.createCoreController('api::social-post.social-post', ({
     }
 
     const body: unknown = ctx.request.body;
+    if (isRecord(body) && isRecord(body.callback_query)) {
+      const callback = body.callback_query;
+      const callbackId = typeof callback.id === 'string' ? callback.id : '';
+      const data = typeof callback.data === 'string' ? callback.data : '';
+      const message = isRecord(callback.message) ? callback.message : null;
+      const chat = message && isRecord(message.chat) ? message.chat : null;
+      const messageId = message && typeof message.message_id === 'number' ? message.message_id : null;
+
+      const parts = data.split(':');
+      if (callbackId && parts[0] === 'order' && parts.length === 3) {
+        const [, documentId, status] = parts;
+        if (['contacted', 'completed', 'cancelled'].includes(status)) {
+          const nextStatus =
+            status === 'contacted'
+              ? 'contacted'
+              : status === 'completed'
+                ? 'completed'
+                : 'cancelled';
+          const order = await strapi.documents('api::order.order').findOne({
+            documentId,
+            fields: ['documentId', 'status'],
+          });
+          if (order) {
+            await strapi.documents('api::order.order').update({
+              documentId,
+              data: { status: nextStatus },
+            });
+
+            const statusText =
+              status === 'contacted'
+                ? '☎ Mijoz bilan bog‘lanildi'
+                : status === 'completed'
+                  ? '✅ Buyurtma tayyor/topshirildi'
+                  : '✕ Buyurtma bekor qilindi';
+            const token = process.env.TELEGRAM_BOT_TOKEN;
+            if (token) {
+              await answerTelegramCallback(token, callbackId, statusText);
+              if (chat && (typeof chat.id === 'string' || typeof chat.id === 'number')) {
+                if (messageId !== null) {
+                  await editTelegramMessage(
+                    token,
+                    chat.id,
+                    messageId,
+                    `${statusText}\nBuyurtma: ${documentId}`,
+                  );
+                }
+              }
+            }
+            ctx.body = { ok: true, status };
+            return;
+          }
+        }
+      }
+
+      ctx.body = { ok: true, ignored: true };
+      return;
+    }
     if (!isRecord(body) || !isRecord(body.channel_post)) {
       ctx.body = { ok: true, ignored: true };
       return;

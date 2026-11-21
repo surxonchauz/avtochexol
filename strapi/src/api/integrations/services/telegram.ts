@@ -48,7 +48,7 @@ export async function configureTelegramWebhook(strapi: Core.Strapi) {
     body: JSON.stringify({
       url: webhookUrl.toString(),
       secret_token: secret,
-      allowed_updates: ['channel_post'],
+      allowed_updates: ['channel_post', 'message', 'callback_query'],
     }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -76,12 +76,18 @@ export async function configureTelegramWebhook(strapi: Core.Strapi) {
 export async function sendTelegramMessage(
   token: string,
   chatId: string,
-  text: string
+  text: string,
+  replyMarkup?: Record<string, unknown>
 ): Promise<unknown> {
   const response = await fetch(telegramApi(token, 'sendMessage'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      disable_web_page_preview: true,
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    }),
     signal: AbortSignal.timeout(10_000),
   });
 
@@ -90,6 +96,41 @@ export async function sendTelegramMessage(
     throw new Error(`Telegram API sendMessage failed with HTTP ${response.status}.`);
   }
   return result;
+}
+
+export async function answerTelegramCallback(token: string, callbackId: string, text: string) {
+  const response = await fetch(telegramApi(token, 'answerCallbackQuery'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ callback_query_id: callbackId, text, show_alert: false }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Telegram callback javobi yuborilmadi: HTTP ${response.status}.`);
+  }
+}
+
+export async function editTelegramMessage(
+  token: string,
+  chatId: string | number,
+  messageId: number,
+  text: string
+) {
+  const response = await fetch(telegramApi(token, 'editMessageText'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      message_id: messageId,
+      text,
+      disable_web_page_preview: true,
+      reply_markup: { inline_keyboard: [] },
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Telegram xabari yangilanmadi: HTTP ${response.status}.`);
+  }
 }
 
 export async function sendOrderNotification(strapi: Core.Strapi, order: OrderNotice) {
@@ -112,7 +153,17 @@ export async function sendOrderNotification(strapi: Core.Strapi, order: OrderNot
     ...(order.note ? [`Izoh: ${order.note}`] : []),
   ];
 
-  await sendTelegramMessage(token, chatId, lines.join('\n').slice(0, 4000));
+  await sendTelegramMessage(token, chatId, lines.join('\n').slice(0, 4000), {
+    inline_keyboard: [
+      [
+        { text: '☎ Bog‘lanildi', callback_data: `order:${order.documentId}:contacted` },
+        { text: '✅ Tayyor', callback_data: `order:${order.documentId}:completed` },
+      ],
+      [
+        { text: '✕ Bekor', callback_data: `order:${order.documentId}:cancelled` },
+      ],
+    ],
+  });
   strapi.log.info(`Telegram order notification sent for ${order.documentId}.`);
 }
 

@@ -558,6 +558,7 @@ export interface ApiMarketItemMarketItem extends Struct.CollectionTypeSchema {
     currency: Schema.Attribute.Enumeration<['UZS']> &
       Schema.Attribute.DefaultTo<'UZS'>;
     description: Schema.Attribute.Text;
+    images: Schema.Attribute.Media<'images', true>;
     isAvailable: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     kind: Schema.Attribute.Enumeration<['product', 'service', 'package']> &
       Schema.Attribute.Required;

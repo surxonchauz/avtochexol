@@ -110,6 +110,25 @@ function videoEmbedUrl(value: string) {
   }
 }
 
+function youtubeThumbnail(value: string) {
+  try {
+    const url = new URL(value);
+    let id: string | undefined;
+
+    if (url.hostname === "youtu.be") {
+      id = url.pathname.slice(1).split("/")[0];
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)) {
+      const pathParts = url.pathname.split("/").filter(Boolean);
+      id = url.searchParams.get("v") ??
+        (["embed", "shorts", "live"].includes(pathParts[0]) ? pathParts[1] : undefined);
+    }
+
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function isShortVideoUrl(value: string) {
   try {
     const url = new URL(value);
@@ -220,10 +239,12 @@ function BeforeAfter({ project }: { project: DisplayProject }) {
 function MarketCard({
   item,
   onAdd,
+  onOpen,
   demo = false,
 }: {
   item: MarketItem;
   onAdd: (item: MarketItem) => void;
+  onOpen: (item: MarketItem) => void;
   demo?: boolean;
 }) {
   const displayItem = item as DisplayMarketItem;
@@ -232,13 +253,18 @@ function MarketCard({
     : mediaUrl(item.cover);
   return (
     <article className="market-card">
-      <div className="market-image">
+      <button
+        type="button"
+        className="market-image"
+        onClick={() => onOpen(item)}
+        aria-label={`${item.title} rasmlarini ko‘rish`}
+      >
         {image ? <Image src={image} alt={item.title} width={1200} height={900} unoptimized /> : <span>AVTOCHEXOL</span>}
         <span className="kind-tag">
           {item.kind === "package" ? "Paket" : item.kind === "service" ? "Xizmat" : "Mahsulot"}
         </span>
         {demo && <span className="demo-label">NAMUNA</span>}
-      </div>
+      </button>
       <div className="market-copy">
         <h3>{item.title}</h3>
         {item.description && <p>{item.description}</p>}
@@ -298,6 +324,7 @@ export default function HomeClient({
   const [selectedPrices, setSelectedPrices] = useState<number[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [marketModalId, setMarketModalId] = useState<string | null>(null);
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [orderNote, setOrderNote] = useState("");
@@ -309,6 +336,7 @@ export default function HomeClient({
   const [comparisonModalId, setComparisonModalId] = useState<string | null>(null);
   const [videoModalId, setVideoModalId] = useState<string | null>(null);
   const [videoOrientations, setVideoOrientations] = useState<Record<string, "short" | "long">>({});
+  const [cartHydrated, setCartHydrated] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeIdea, setActiveIdea] = useState(0);
   const [socialsOpen, setSocialsOpen] = useState(false);
@@ -376,6 +404,45 @@ export default function HomeClient({
   const displayMarketItems = marketItems.length
     ? marketItems
     : DEMO_MARKET_ITEMS;
+  useEffect(() => {
+    if (cartHydrated) return;
+    try {
+      const savedName = localStorage.getItem("avtochexol:customer-name") ?? "";
+      const savedPhone = localStorage.getItem("avtochexol:customer-phone") ?? "";
+      const savedCart = JSON.parse(localStorage.getItem("avtochexol:market-cart") ?? "[]") as Array<{
+        documentId: string;
+        quantity: number;
+      }>;
+      const restoredCart = savedCart.flatMap((saved) => {
+        const item = displayMarketItems.find((entry) => documentId(entry) === saved.documentId);
+        return item && Number.isInteger(saved.quantity) && saved.quantity > 0
+          ? [{ item, quantity: Math.min(saved.quantity, 50) }]
+          : [];
+      });
+      queueMicrotask(() => {
+        setCustomerName(savedName);
+        setPhone(savedPhone);
+        setCart(restoredCart);
+        setCartHydrated(true);
+      });
+    } catch {
+      // A broken localStorage value should not prevent the store from loading.
+      queueMicrotask(() => setCartHydrated(true));
+    }
+  }, [displayMarketItems, cartHydrated]);
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem("avtochexol:market-cart", JSON.stringify(cart.map((line) => ({
+        documentId: documentId(line.item),
+        quantity: line.quantity,
+      }))));
+      localStorage.setItem("avtochexol:customer-name", customerName);
+      localStorage.setItem("avtochexol:customer-phone", phone);
+    } catch {
+      // Storage may be unavailable in private or restricted browser modes.
+    }
+  }, [cart, customerName, phone, cartHydrated]);
   const filteredProjects = useMemo(
     () => projectFilter === "Hammasi"
       ? displayProjects
@@ -414,6 +481,19 @@ export default function HomeClient({
     (isShortVideoUrl(videoModalSrc ?? "") ||
       videoOrientations[documentId(videoModal)] === "short"),
   );
+  const marketModal = displayMarketItems.find(
+    (item) => documentId(item) === marketModalId,
+  );
+  const marketModalImages = marketModal
+    ? ((marketModal as DisplayMarketItem).isDemo
+      ? [demoImage((marketModal as DisplayMarketItem).demoIndex ?? 0)]
+      : [
+        ...((marketModal.images ?? [])
+          .map((image) => mediaUrl(image))
+          .filter((url): url is string => Boolean(url))),
+        ...(mediaUrl(marketModal.cover) ? [mediaUrl(marketModal.cover) as string] : []),
+      ].filter((url, index, urls) => urls.indexOf(url) === index))
+    : [];
   const projectTypes = [
     "Hammasi",
     ...Array.from(new Set([
@@ -434,7 +514,7 @@ export default function HomeClient({
   );
   const vehicleImage = mediaUrl(selectedVehicle?.image);
   useEffect(() => {
-    if (!galleryProjectId && !comparisonModalId && !videoModalId && !cartOpen) return;
+    if (!galleryProjectId && !comparisonModalId && !videoModalId && !marketModalId && !cartOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function handleKeyDown(event: KeyboardEvent) {
@@ -442,6 +522,7 @@ export default function HomeClient({
         setGalleryProjectId(null);
         setComparisonModalId(null);
         setVideoModalId(null);
+        setMarketModalId(null);
         setCartOpen(false);
       }
       if (galleryProjectId && filteredProjects.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
@@ -455,7 +536,7 @@ export default function HomeClient({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [galleryProjectId, galleryIndex, filteredProjects, comparisonModalId, videoModalId, cartOpen]);
+  }, [galleryProjectId, galleryIndex, filteredProjects, comparisonModalId, videoModalId, marketModalId, cartOpen]);
 
   useEffect(() => {
     if (!socialsOpen) return;
@@ -539,7 +620,6 @@ export default function HomeClient({
       }
       setCart([]);
       setCustomerName("");
-      setPhone("");
       setOrderNote("");
       setOrderState("Buyurtmangiz yuborildi. Tez orada siz bilan bog‘lanamiz.");
     } catch (error) {
@@ -853,10 +933,12 @@ export default function HomeClient({
             {displayVideos.map((video) => {
               const demoVideo = (video as DisplayVideo).isDemo;
               const demoIndex = (video as DisplayVideo).demoIndex ?? 0;
-              const poster = demoVideo ? demoImage(demoIndex) : mediaUrl(video.thumbnail);
               const src = demoVideo
                 ? DEMO_VIDEO
                 : safeVideoUrl(mediaUrl(video.video) ?? video.videoUrl);
+              const poster = demoVideo
+                ? demoImage(demoIndex)
+                : mediaUrl(video.thumbnail) ?? (src ? youtubeThumbnail(src) : undefined);
               const isShort = isShortVideoUrl(src ?? "") ||
                 videoOrientations[documentId(video)] === "short";
               return (
@@ -911,6 +993,7 @@ export default function HomeClient({
               <MarketCard
                 item={item}
                 onAdd={addToCart}
+                onOpen={(marketItem) => setMarketModalId(documentId(marketItem))}
                 demo={(item as DisplayMarketItem).isDemo === true}
                 key={documentId(item)}
               />
@@ -1061,6 +1144,54 @@ export default function HomeClient({
             </div>
             <h2>{videoModal.title}</h2>
             {videoModal.description && <p>{videoModal.description}</p>}
+          </section>
+        </div>
+      )}
+
+      {marketModal && (
+        <div
+          className="media-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setMarketModalId(null);
+          }}
+        >
+          <section className="market-modal" role="dialog" aria-modal="true" aria-label={`${marketModal.title} tafsilotlari`}>
+            <button type="button" className="media-close" onClick={() => setMarketModalId(null)} aria-label="Yopish">×</button>
+            <div className="market-modal-gallery">
+              {marketModalImages.length ? marketModalImages.map((url, index) => (
+                <div className="market-modal-image" key={`${url}-${index}`}>
+                  <Image src={url} alt={`${marketModal.title} — rasm ${index + 1}`} width={1200} height={900} unoptimized />
+                </div>
+              )) : (
+                <div className="market-modal-placeholder">AVTOCHEXOL</div>
+              )}
+            </div>
+            <div className="market-modal-copy">
+              <span className="eyebrow">
+                {marketModal.kind === "package" ? "PAKET" : marketModal.kind === "service" ? "XIZMAT" : "MAHSULOT"}
+              </span>
+              <h2>{marketModal.title}</h2>
+              {marketModal.description && <p>{marketModal.description}</p>}
+              <div className="market-modal-buy">
+                <strong>{formatPrice(marketModal.price)}</strong>
+                {(marketModal as DisplayMarketItem).isDemo ? (
+                  <a className="button" href="tel:+998958049669">Bog‘lanish</a>
+                ) : (
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={marketModal.isAvailable === false}
+                    onClick={() => {
+                      addToCart(marketModal);
+                      setMarketModalId(null);
+                    }}
+                  >
+                    {marketModal.isAvailable === false ? "Mavjud emas" : "Savatga qo‘shish"}
+                  </button>
+                )}
+              </div>
+            </div>
           </section>
         </div>
       )}
