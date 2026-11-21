@@ -45,8 +45,33 @@
     },
     "contentKind": {
       "type": "enumeration",
-      "enum": ["project", "article", "video"],
-      "required": true
+      "enum": ["project", "article", "video"]
+    },
+    "mediaGroupId": {
+      "type": "string"
+    },
+    "telegramFileId": {
+      "type": "string"
+    },
+    "telegramFileName": {
+      "type": "string"
+    },
+    "telegramFileMimeType": {
+      "type": "string"
+    },
+    "telegramThumbnailFileId": {
+      "type": "string"
+    },
+    "telegramImportStatus": {
+      "type": "enumeration",
+      "enum": ["pending", "processing", "imported", "failed", "ignored"],
+      "default": "pending"
+    },
+    "telegramImportError": {
+      "type": "text"
+    },
+    "telegramImportedDocumentId": {
+      "type": "string"
     },
     "externalPublishedAt": {
       "type": "datetime"

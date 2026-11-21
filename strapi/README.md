@@ -266,15 +266,28 @@ Set these in the root `.env` (Docker Compose uses that file):
 
 After deploying Strapi at a public HTTPS URL, register the bot webhook to
 `https://<your-strapi-host>/api/integrations/telegram/webhook` and send the
-same secret in Telegram's `secret_token` setting. The bot must receive
-`channel_post` updates. A channel post with the matching tag is imported into
-`social-post`; article text/caption tagged with the article hashtag also creates
-a published website article. Telegram media posts retain the channel post link
-and metadata; they are not copied into Strapi's media library by this first
-integration.
+same secret in Telegram's `secret_token` setting. The bot must be an
+administrator of the channel and receive `channel_post` updates. Posts from the
+configured channel are sorted by hashtag and imported into the matching
+published website collection:
 
-Webhook setup command (run from the project root after exporting the three
-Telegram values from `.env`):
+- `#avtochexolmaqola`: article. Use the first caption line as the title and
+  following lines as the article text; the first photo becomes its cover.
+- `#avtochexoluz`: completed project. Send one photo for the result, or send a
+  photo album where photo 1 is the before image and photo 2 is the after image;
+  remaining photos become the gallery.
+- `#avtochexolvlog`: video. Attach a video file; Telegram's video thumbnail is
+  imported when available.
+
+The hashtag must be in the post caption. Telegram media is copied into Strapi's
+media library (and the configured upload provider, such as R2), not just linked
+to the Telegram post. Files must be 20 MB or smaller. Album items are grouped
+after a 20-second settling period and the importer checks for new posts every
+minute. Import status and any error are recorded on the automatically managed
+`social-post` entries.
+
+Webhook setup command (run from the project root after exporting the Telegram
+values from `.env`):
 
 ```sh
 curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \

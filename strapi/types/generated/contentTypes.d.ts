@@ -743,8 +743,7 @@ export interface ApiSocialPostSocialPost extends Struct.CollectionTypeSchema {
   };
   attributes: {
     caption: Schema.Attribute.Text;
-    contentKind: Schema.Attribute.Enumeration<['project', 'article', 'video']> &
-      Schema.Attribute.Required;
+    contentKind: Schema.Attribute.Enumeration<['project', 'article', 'video']>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -759,6 +758,7 @@ export interface ApiSocialPostSocialPost extends Struct.CollectionTypeSchema {
       'api::social-post.social-post'
     > &
       Schema.Attribute.Private;
+    mediaGroupId: Schema.Attribute.String;
     mediaType: Schema.Attribute.Enumeration<
       ['IMAGE', 'VIDEO', 'CAROUSEL_ALBUM', 'TEXT', 'OTHER']
     > &
@@ -768,6 +768,16 @@ export interface ApiSocialPostSocialPost extends Struct.CollectionTypeSchema {
     platform: Schema.Attribute.Enumeration<['instagram', 'telegram']> &
       Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
+    telegramFileId: Schema.Attribute.String;
+    telegramFileMimeType: Schema.Attribute.String;
+    telegramFileName: Schema.Attribute.String;
+    telegramImportedDocumentId: Schema.Attribute.String;
+    telegramImportError: Schema.Attribute.Text;
+    telegramImportStatus: Schema.Attribute.Enumeration<
+      ['pending', 'processing', 'imported', 'failed', 'ignored']
+    > &
+      Schema.Attribute.DefaultTo<'pending'>;
+    telegramThumbnailFileId: Schema.Attribute.String;
     thumbnailUrl: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &

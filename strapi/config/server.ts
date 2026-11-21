@@ -5,6 +5,7 @@ import {
   syncInstagramHashtags,
 } from '../src/api/integrations/services/instagram';
 import { processTelegramPublications } from '../src/api/integrations/services/publication-queue';
+import { processTelegramImports } from '../src/api/integrations/services/telegram-import';
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server => ({
   host: env('HOST', '0.0.0.0'),
@@ -25,6 +26,12 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Server =>
           await processTelegramPublications(strapi);
         },
         options: { rule: '*/15 * * * *' },
+      },
+      'import-telegram-channel-content': {
+        task: async ({ strapi }) => {
+          await processTelegramImports(strapi);
+        },
+        options: { rule: '* * * * *' },
       },
     },
   },
