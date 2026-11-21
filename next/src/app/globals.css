@@ -208,6 +208,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .project-card { min-width: 0; overflow: hidden; border-radius: 17px; background: #292c33; }
 .project-preview { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 0; padding: 0; background: #343840; color: white; cursor: pointer; text-align: left; }
 .project-preview img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.project-social-actions { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 8px 11px 9px; border-top: 1px solid #3a3d44; color: #dfe2e7; }
+.project-social-actions span { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; transition: background .18s, color .18s, transform .18s; }
+.project-social-actions span:hover { background: #3b4049; color: white; transform: translateY(-1px); }
+.project-social-actions svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.project-social-actions span:first-child svg { fill: #dfe2e7; stroke: #292c33; }
 .project-preview:hover img { transform: scale(1.035); }
 .project-preview:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .project-preview::after { position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, #111b); content: ""; pointer-events: none; }
@@ -237,6 +242,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .video-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .video-card { min-width: 0; overflow: hidden; border-radius: 16px; background: white; }
+.video-card-short { max-width: 260px; justify-self: center; }
+.video-card-short .video-preview { aspect-ratio: 9 / 16; }
+.video-meta-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .video-preview { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 0; padding: 0; background: linear-gradient(140deg, #dfe6ef, #c4cfdd); color: white; cursor: pointer; text-align: left; }
 .video-preview img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
 .video-preview:hover img { transform: scale(1.035); }
@@ -303,6 +311,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .comparison-modal > .gallery-close { margin-top: 6px; }
 .video-modal { width: min(810px, 100%); }
 .video-modal-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 14px; background: #050608; }
+.video-modal-short { width: min(430px, 100%); }
+.video-modal-short .video-modal-frame { aspect-ratio: 9 / 16; }
 .video-modal-frame video, .video-modal-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
 .video-modal p { margin: 4px 0 0; color: #d0d2d7; font-size: 12px; }
 .order-modal { position: relative; width: min(520px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; border-radius: 20px; background: white; padding: 28px; box-shadow: 0 20px 70px #0004; }

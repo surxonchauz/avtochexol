@@ -26,9 +26,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const article = await findArticle(slug);
   if (!article) return { title: "Maqola topilmadi — Avtochexol.uz" };
+  const cover = mediaUrl(article.cover);
   return {
     title: `${article.title} — Avtochexol.uz`,
     description: article.excerpt ?? article.title,
+    alternates: { canonical: `/maqola/${article.slug ?? slug}` },
+    openGraph: {
+      type: "article",
+      locale: "uz_UZ",
+      title: article.title,
+      description: article.excerpt ?? article.title,
+      url: `/maqola/${article.slug ?? slug}`,
+      ...(cover ? { images: [{ url: cover, alt: article.title }] } : {}),
+    },
   };
 }
 

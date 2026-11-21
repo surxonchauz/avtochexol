@@ -110,6 +110,15 @@ function videoEmbedUrl(value: string) {
   }
 }
 
+function isShortVideoUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.pathname.includes("/shorts/");
+  } catch {
+    return false;
+  }
+}
+
 function documentId(item: { documentId?: string; id?: number }) {
   return item.documentId ?? String(item.id ?? "");
 }
@@ -284,6 +293,7 @@ export default function HomeClient({
   const [galleryProjectId, setGalleryProjectId] = useState<string | null>(null);
   const [comparisonModalId, setComparisonModalId] = useState<string | null>(null);
   const [videoModalId, setVideoModalId] = useState<string | null>(null);
+  const [videoOrientations, setVideoOrientations] = useState<Record<string, "short" | "long">>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeIdea, setActiveIdea] = useState(0);
   const [socialsOpen, setSocialsOpen] = useState(false);
@@ -336,6 +346,11 @@ export default function HomeClient({
   const videoModalEmbed = videoModalSrc && videoModal && !videoModalDemo && !mediaUrl(videoModal.video)
     ? videoEmbedUrl(videoModalSrc)
     : undefined;
+  const videoModalShort = Boolean(
+    videoModal &&
+    (isShortVideoUrl(videoModalSrc ?? "") ||
+      videoOrientations[documentId(videoModal)] === "short"),
+  );
   const projectTypes = [
     "Hammasi",
     ...Array.from(new Set([
@@ -674,6 +689,30 @@ export default function HomeClient({
                     </span>
                     <span className="project-open" aria-hidden="true">↗</span>
                   </button>
+                  <div className="project-social-actions" aria-label="Ishha qisqa amallar">
+                    <span title="Mashina ko‘rish">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 16h14l-1.4-5.1a2.4 2.4 0 0 0-2.3-1.7H8.7a2.4 2.4 0 0 0-2.3 1.7L5 16Z" />
+                        <path d="M7 16v2.2M17 16v2.2M5.8 13h12.4" />
+                        <circle cx="8" cy="16.8" r="1.7" />
+                        <circle cx="16" cy="16.8" r="1.7" />
+                      </svg>
+                    </span>
+                    <span title="Bajarilgan ish">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" />
+                        <circle cx="12" cy="12" r="2" />
+                        <path d="M12 4v3M20 12h-3M12 20v-3M4 12h3" />
+                        <path d="M15.5 8.5 12 12" />
+                      </svg>
+                    </span>
+                    <span title="Kattalashtirish">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </span>
+                  </div>
                 </article>
               );
             })}
@@ -753,8 +792,10 @@ export default function HomeClient({
               const demoIndex = (video as DisplayVideo).demoIndex ?? 0;
               const poster = demoVideo ? demoImage(demoIndex) : mediaUrl(video.thumbnail);
               const src = demoVideo ? DEMO_VIDEO : mediaUrl(video.video) ?? video.videoUrl;
+              const isShort = isShortVideoUrl(src ?? "") ||
+                videoOrientations[documentId(video)] === "short";
               return (
-                <article className="video-card" key={documentId(video)}>
+                <article className={`video-card${isShort ? " video-card-short" : ""}`} key={documentId(video)}>
                   <button
                     type="button"
                     className="video-preview"
@@ -770,6 +811,24 @@ export default function HomeClient({
                     {src && <span className="video-play" aria-hidden="true">▶</span>}
                     <span className="video-caption">{video.title}</span>
                   </button>
+                  {src && !demoVideo && !videoEmbedUrl(src) && (
+                    <video
+                      className="video-meta-reader"
+                      preload="metadata"
+                      src={src}
+                      muted
+                      onLoadedMetadata={(event) => {
+                        const element = event.currentTarget;
+                        if (!element.videoWidth || !element.videoHeight) return;
+                        const next = element.videoHeight > element.videoWidth ? "short" : "long";
+                        setVideoOrientations((current) =>
+                          current[documentId(video)] === next
+                            ? current
+                            : { ...current, [documentId(video)]: next },
+                        );
+                      }}
+                    />
+                  )}
                 </article>
               );
             })}
@@ -894,7 +953,12 @@ export default function HomeClient({
             if (event.target === event.currentTarget) setVideoModalId(null);
           }}
         >
-          <section className="video-modal" role="dialog" aria-modal="true" aria-label={videoModal.title}>
+          <section
+            className={`video-modal${videoModalShort ? " video-modal-short" : ""}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={videoModal.title}
+          >
             <button type="button" className="media-close" onClick={() => setVideoModalId(null)} aria-label="Yopish">×</button>
             <div className="video-modal-frame">
               {videoModalEmbed ? (
@@ -912,6 +976,14 @@ export default function HomeClient({
                   preload="metadata"
                   poster={videoModalDemo ? demoImage((videoModal as DisplayVideo).demoIndex ?? 0) : mediaUrl(videoModal.thumbnail)}
                   src={videoModalSrc}
+                  onLoadedMetadata={(event) => {
+                    const element = event.currentTarget;
+                    if (!element.videoWidth || !element.videoHeight) return;
+                    setVideoOrientations((current) => ({
+                      ...current,
+                      [documentId(videoModal)]: element.videoHeight > element.videoWidth ? "short" : "long",
+                    }));
+                  }}
                 >
                   Video ijro etilmadi.
                 </video>
