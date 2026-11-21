@@ -119,6 +119,21 @@ function isShortVideoUrl(value: string) {
   }
 }
 
+function safeVideoUrl(value: string | undefined) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+      return url.pathname.startsWith("/avtochexol-demo.mp4")
+        ? "/avtochexol-demo.mp4"
+        : undefined;
+    }
+    return url.href;
+  } catch {
+    return value.startsWith("/") ? value : undefined;
+  }
+}
+
 function documentId(item: { documentId?: string; id?: number }) {
   return item.documentId ?? String(item.id ?? "");
 }
@@ -341,7 +356,7 @@ export default function HomeClient({
   const videoModalSrc = videoModal
     ? videoModalDemo
       ? DEMO_VIDEO
-      : mediaUrl(videoModal.video) ?? videoModal.videoUrl
+      : safeVideoUrl(mediaUrl(videoModal.video) ?? videoModal.videoUrl)
     : undefined;
   const videoModalEmbed = videoModalSrc && videoModal && !videoModalDemo && !mediaUrl(videoModal.video)
     ? videoEmbedUrl(videoModalSrc)
@@ -791,7 +806,9 @@ export default function HomeClient({
               const demoVideo = (video as DisplayVideo).isDemo;
               const demoIndex = (video as DisplayVideo).demoIndex ?? 0;
               const poster = demoVideo ? demoImage(demoIndex) : mediaUrl(video.thumbnail);
-              const src = demoVideo ? DEMO_VIDEO : mediaUrl(video.video) ?? video.videoUrl;
+              const src = demoVideo
+                ? DEMO_VIDEO
+                : safeVideoUrl(mediaUrl(video.video) ?? video.videoUrl);
               const isShort = isShortVideoUrl(src ?? "") ||
                 videoOrientations[documentId(video)] === "short";
               return (

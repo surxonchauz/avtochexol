@@ -184,7 +184,7 @@ export async function seedDemoContent(strapi: Core.Strapi) {
           title: `${demoPrefix}Video namuna ${String(index).padStart(2, '0')}`,
           slug: `demo-video-${index}`,
           description: `${demoPrefix}Keyin o‘zingizning videongiz bilan almashtiring.`,
-          videoUrl: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/avtochexol-demo.mp4`,
+          videoUrl: `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || 'https://avtochexol.uz'}/avtochexol-demo.mp4`,
           thumbnail: videoThumbnail.id,
         },
       });
