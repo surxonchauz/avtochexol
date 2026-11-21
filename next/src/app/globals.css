@@ -360,6 +360,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 20px max(22px, calc((100% - 1120px) / 2)); background: #111316; color: #aeb1b8; }
 .site-footer .logo { color: white; font-size: 16px; }
 .site-footer p, .site-footer > a:last-child { margin: 0; font-size: 11px; }
+.site-footer-stats { display: flex; align-items: center; justify-content: center; gap: 0; padding: 6px 8px; border: 1px solid #34363d; border-radius: 8px; background: #181a1e; color: #9ea3ac; font-size: 9px; text-align: center; }
+.site-footer-stats span { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.site-footer-stats span + span { margin-left: 8px; padding-left: 8px; border-left: 1px solid #34363d; }
+.site-footer-stats strong { color: #f7f7f8; font-size: 11px; }
 
 .article-page { min-height: 100vh; background: white; }
 .content-page { min-height: 100vh; background: var(--paper); }
@@ -639,6 +643,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .contact-card { padding: 20px; }
   .site-footer { flex-wrap: wrap; padding: 18px 20px; }
   .site-footer p { order: 3; width: 100%; }
+  .site-footer-stats { order: 4; width: 100%; max-width: 280px; margin: 0 auto; padding: 6px 4px; }
   .cart-fab { right: 13px; bottom: 13px; }
   .social-bird { right: 13px; bottom: 13px; }
   .social-bird-toggle { width: 56px; height: 56px; }

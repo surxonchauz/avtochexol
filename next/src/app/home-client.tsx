@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Article,
   formatPrice,
@@ -312,6 +312,54 @@ export default function HomeClient({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeIdea, setActiveIdea] = useState(0);
   const [socialsOpen, setSocialsOpen] = useState(false);
+  const [dailyVisitors, setDailyVisitors] = useState(0);
+  const [pageViews, setPageViews] = useState(0);
+  const [hostHits, setHostHits] = useState(0);
+  const statsRecorded = useRef(false);
+
+  useEffect(() => {
+    if (statsRecorded.current) return;
+    statsRecorded.current = true;
+
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const visitorKey = "avtochexol:visitor-id";
+      const dailyKey = `avtochexol:daily-visitors:${today}`;
+      const pageViewsKey = "avtochexol:page-views";
+      const hitsKey = "avtochexol:host-hits";
+
+      let visitorId = localStorage.getItem(visitorKey);
+      if (!visitorId) {
+        visitorId = typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        localStorage.setItem(visitorKey, visitorId);
+      }
+
+      const dailyIds = JSON.parse(localStorage.getItem(dailyKey) ?? "[]") as string[];
+      if (!dailyIds.includes(visitorId)) {
+        dailyIds.push(visitorId);
+        localStorage.setItem(dailyKey, JSON.stringify(dailyIds));
+      }
+
+      const nextPageViews = Number(localStorage.getItem(pageViewsKey) ?? "0") + 1;
+      const nextHostHits = Number(localStorage.getItem(hitsKey) ?? "0") + 1;
+      localStorage.setItem(pageViewsKey, String(nextPageViews));
+      localStorage.setItem(hitsKey, String(nextHostHits));
+
+      queueMicrotask(() => {
+        setDailyVisitors(dailyIds.length);
+        setPageViews(nextPageViews);
+        setHostHits(nextHostHits);
+      });
+    } catch {
+      queueMicrotask(() => {
+        setDailyVisitors(0);
+        setPageViews(0);
+        setHostHits(0);
+      });
+    }
+  }, []);
 
   const selectedVehicle = vehicles.find((vehicle) => documentId(vehicle) === vehicleId) ?? vehicles[0];
   const vehiclePrices = useMemo(() => selectedVehicle?.prices ?? [], [selectedVehicle]);
@@ -909,6 +957,11 @@ export default function HomeClient({
       <footer className="site-footer">
         <a className="logo" href="#top">AVTO<span>CHEXOL</span><small>.UZ</small></a>
         <p>© {currentYear} Avtochexol.uz · Surxondaryo, Angor</p>
+        <div className="site-footer-stats" aria-label="Sayt statistikasi">
+          <span><strong>{dailyVisitors}</strong> Bugungi tashrif</span>
+          <span><strong>{pageViews}</strong> Sahifa ko‘rish</span>
+          <span><strong>{hostHits}</strong> Xost hitlari</span>
+        </div>
         <a href="tel:+998958049669">+998 95 804-96-69</a>
       </footer>
 
