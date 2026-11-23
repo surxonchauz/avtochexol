@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { entries, mediaUrl, Project } from "@/lib/strapi";
+import { entries, Media, mediaUrl, Project } from "@/lib/strapi";
 
 type Props = {
   initialProjects: Project[];
@@ -23,6 +23,24 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
     const image = mediaUrl(project.afterImage);
     return image ? [{ project, image }] : [];
   });
+  const albumMedia = projects.flatMap((project) => {
+    const media = [
+      project.afterImage,
+      ...(project.gallery ?? []),
+    ].flatMap((item) => {
+      const url = mediaUrl(item);
+      return url ? [{ project, media: item, url }] : [];
+    });
+    return media.filter((item, index, items) => items.findIndex(
+      (candidate) => candidate.url === item.url,
+    ) === index);
+  });
+
+  function isVideo(media: Media | undefined) {
+    if (!media) return false;
+    if (media.mime?.startsWith("video/")) return true;
+    return /\.(mp4|webm|mov|m4v|ogv)(?:\?|$)/i.test(media.url ?? "");
+  }
 
   useEffect(() => () => filterRequestRef.current?.abort(), []);
 
@@ -134,12 +152,12 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
         setLightboxIndex((current) =>
           current === null
             ? null
-            : (current - 1 + imageProjects.length) % imageProjects.length,
+            : (current - 1 + albumMedia.length) % albumMedia.length,
         );
       }
       if (event.key === "ArrowRight") {
         setLightboxIndex((current) =>
-          current === null ? null : (current + 1) % imageProjects.length,
+          current === null ? null : (current + 1) % albumMedia.length,
         );
       }
     }
@@ -149,7 +167,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [lightboxIndex, imageProjects.length]);
+  }, [lightboxIndex, albumMedia.length]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -190,14 +208,20 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
 
       {projects.length > 0 ? (
         <div className="album-grid">
-          {imageProjects.map(({ project, image }, index) => {
+          {imageProjects.map(({ project, image }) => {
             return (
               <button
                 type="button"
                 className="album-card"
                 key={project.documentId ?? project.id}
                 aria-label={`${project.vehicle?.name ?? "Avtomobil"} — ${project.title} rasmini kattalashtirib ko‘rish`}
-                onClick={() => setLightboxIndex(index)}
+                onClick={() => {
+                  const mediaIndex = albumMedia.findIndex(
+                    (item) => item.project.documentId === project.documentId &&
+                      item.url === image,
+                  );
+                  setLightboxIndex(mediaIndex >= 0 ? mediaIndex : 0);
+                }}
               >
                 <Image
                   src={image}
@@ -234,7 +258,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
           Qayta urinish
         </button>
       )}
-      {lightboxIndex !== null && imageProjects[lightboxIndex] && (
+      {lightboxIndex !== null && albumMedia[lightboxIndex] && (
         <div
           className="media-backdrop album-lightbox-backdrop"
         >
@@ -252,41 +276,51 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
             >
               ×
             </button>
-            {imageProjects.length > 1 && (
+            {albumMedia.length > 1 && (
               <button
                 type="button"
                 className="album-lightbox-nav album-lightbox-previous"
                 aria-label="Oldingi rasm"
                 onClick={() =>
-                  setLightboxIndex((lightboxIndex - 1 + imageProjects.length) % imageProjects.length)
+                  setLightboxIndex((lightboxIndex - 1 + albumMedia.length) % albumMedia.length)
                 }
               >
                 ‹
               </button>
             )}
-            <Image
-              className="album-lightbox-image"
-              src={imageProjects[lightboxIndex].image}
-              alt={`${imageProjects[lightboxIndex].project.vehicle?.name ?? "Avtomobil"} — ${imageProjects[lightboxIndex].project.title}`}
-              width={1600}
-              height={1200}
-              unoptimized
-              priority
-            />
-            {imageProjects.length > 1 && (
+            {isVideo(albumMedia[lightboxIndex].media) ? (
+              <video
+                className="album-lightbox-video"
+                src={albumMedia[lightboxIndex].url}
+                controls
+                autoPlay
+                playsInline
+              />
+            ) : (
+              <Image
+                className="album-lightbox-image"
+                src={albumMedia[lightboxIndex].url}
+                alt={`${albumMedia[lightboxIndex].project.vehicle?.name ?? "Avtomobil"} — ${albumMedia[lightboxIndex].project.title}`}
+                width={1600}
+                height={1200}
+                unoptimized
+                priority
+              />
+            )}
+            {albumMedia.length > 1 && (
               <button
                 type="button"
                 className="album-lightbox-nav album-lightbox-next"
                 aria-label="Keyingi rasm"
-                onClick={() => setLightboxIndex((lightboxIndex + 1) % imageProjects.length)}
+                onClick={() => setLightboxIndex((lightboxIndex + 1) % albumMedia.length)}
               >
                 ›
               </button>
             )}
             <div className="album-lightbox-caption">
-              <strong>{imageProjects[lightboxIndex].project.vehicle?.name ?? "Avtomobil"}</strong>
-              <span>{imageProjects[lightboxIndex].project.title}</span>
-              <small>{lightboxIndex + 1} / {imageProjects.length}</small>
+              <strong>{albumMedia[lightboxIndex].project.vehicle?.name ?? "Avtomobil"}</strong>
+              <span>{albumMedia[lightboxIndex].project.title}</span>
+              <small>{lightboxIndex + 1} / {albumMedia.length}</small>
             </div>
           </section>
         </div>

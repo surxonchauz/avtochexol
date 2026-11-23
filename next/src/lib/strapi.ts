@@ -13,11 +13,13 @@ type Attributes = Record<string, unknown> & {
   documentId?: string;
 };
 
-export type Media = {
+export type MediaEntry = {
   url?: string;
+  mime?: string;
   alternativeText?: string;
   formats?: Record<string, { url?: string }>;
-} | null;
+};
+export type Media = MediaEntry | null;
 
 export type Service = {
   id?: number;
@@ -65,9 +67,11 @@ export type Project = {
   id?: number;
   documentId?: string;
   title: string;
+  publishedAt?: string;
   description?: string;
   beforeImage?: Media;
   afterImage?: Media;
+  gallery?: Media[];
   vehicle?: Vehicle | null;
   services?: Service[];
 };
@@ -136,6 +140,7 @@ export async function getChexolProjects(
     "populate[vehicle][populate][vehicleType]": "true",
     "populate[beforeImage]": "true",
     "populate[afterImage]": "true",
+    "populate[gallery]": "true",
     "sort[0]": "publishedAt:desc",
     "pagination[page]": String(page),
     "pagination[pageSize]": "20",
@@ -143,7 +148,29 @@ export async function getChexolProjects(
   if (vehicleSlug) {
     query.set("filters[vehicle][slug][$eq]", vehicleSlug);
   }
-  return getCollection<Project>(`projects?${query.toString()}`);
+  const projects = await getCollection<Project>(`projects?${query.toString()}`);
+  return projects.map((project) => ({
+    ...project,
+    gallery: entries<MediaEntry>(project.gallery),
+  }));
+}
+
+export async function getProjectsPage(page: number): Promise<Project[]> {
+  const query = new URLSearchParams({
+    "populate[vehicle][populate][vehicleType]": "true",
+    "populate[beforeImage]": "true",
+    "populate[afterImage]": "true",
+    "populate[gallery]": "true",
+    "sort[0]": "publishedAt:desc",
+    "pagination[page]": String(page),
+    "pagination[pageSize]": "20",
+  });
+  const projects = await getCollection<Project>(`projects?${query.toString()}`);
+  return projects.map((project) => ({
+    ...project,
+    vehicle: entry<Vehicle>(project.vehicle),
+    gallery: entries<MediaEntry>(project.gallery),
+  }));
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -207,7 +234,7 @@ export async function getCollection<T extends Attributes>(
 export async function loadSiteData(): Promise<SiteData> {
   const paths = [
     "vehicles?populate[image]=true&populate[vehicleType]=true&populate[prices][populate][service]=true&sort[0]=sortOrder:asc&pagination[pageSize]=100",
-    "projects?populate=*&sort[0]=publishedAt:desc&pagination[pageSize]=12",
+    "projects?populate=*&sort[0]=publishedAt:desc&pagination[pageSize]=20",
     "articles?populate=*&sort[0]=publishedAt:desc&pagination[pageSize]=6",
     "videos?populate=*&sort[0]=publishedAt:desc&pagination[pageSize]=6",
     "market-items?populate=*&sort[0]=sortOrder:asc&pagination[pageSize]=12",
@@ -258,6 +285,7 @@ export async function loadSiteData(): Promise<SiteData> {
   const projects = entries<Project>(data[1]).map((project) => ({
     ...project,
     vehicle: entry<Vehicle>(project.vehicle),
+    gallery: entries<MediaEntry>(project.gallery),
   }));
 
   return {
